@@ -19,7 +19,6 @@ jobs:
             echo "Found archive: $ZIP_FILE"
             mkdir -p extracted
             unzip -o "$ZIP_FILE" -d extracted
-            # If the zip contains a single top-level folder, move its contents up
             if [ -f "extracted/settings.gradle.kts" ] || [ -f "extracted/build.gradle.kts" ]; then
               cp -rf extracted/* .
             else
@@ -46,8 +45,9 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug
+      - name: Build Debug APK (with auto-retry on network hiccups)
+        run: |
+          gradle assembleDebug --no-daemon || sleep 10 && gradle assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
